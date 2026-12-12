@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any
 
@@ -192,8 +193,8 @@ async def recall_drill(
     return await generate_recall_drill(chunks=chunks, concepts=concepts, api_key=key)
 
 
-# Serve static frontend locally (on Vercel, vercel.json routes static files directly)
-if PUBLIC_DIR.exists():
+# Serve static frontend locally (on Vercel, public/ is served automatically by the CDN)
+if not os.getenv("VERCEL") and PUBLIC_DIR.exists():
     @app.get("/")
     async def serve_index():
         return FileResponse(PUBLIC_DIR / "index.html")
