@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feynman — Teach-Back Study Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">F</div>
+        <div>
+          <div class="brand-title-row">
+            <h1>Feynman</h1>
+            <span class="badge-beta">Teach-Back AI</span>
+          </div>
+          <p class="brand-subtitle">Explain your notes out loud. Catch blind spots before the exam does.</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="geminiStatusBtn" class="status-pill" type="button" title="Configure Google Gemini API Key">
+          <span class="status-dot"></span>
+          <span id="geminiStatusText">Checking AI...</span>
+        </button>
+        <button id="exportBtn" class="btn-secondary" type="button">Export Recap</button>
+        <button id="resetBtn" class="btn-ghost" type="button">Reset</button>
+      </div>
+    </header>
+
+    <!-- Topic Switcher Bar -->
+    <section class="topic-bar" aria-label="Study packs">
+      <div class="topic-pills" id="samplePills"></div>
+      <button id="openUploadBtn" class="btn-outline" type="button">+ Paste or Upload Notes</button>
+    </section>
+
+    <!-- Main 3-Column Studio -->
+    <main class="studio-grid">
+      <!-- Left: Study Material & Live RAG Evidence -->
+      <aside class="panel panel-sources" aria-label="Study material and retrieved sources">
+        <div class="panel-header">
+          <div>
+            <h2 id="activeTitle">Loading study pack...</h2>
+            <p id="activeSubtitle" class="panel-muted"></p>
+          </div>
+          <div class="segmented" role="tablist">
+            <button id="tabEvidence" class="seg-btn active" type="button" role="tab" aria-selected="true">RAG Sources</button>
+            <button id="tabNotes" class="seg-btn" type="button" role="tab" aria-selected="false">Full Notes</button>
+          </div>
+        </div>
+
+        <div id="evidenceView" class="panel-body">
+          <div class="rag-banner">
+            <span class="mono-tag">BM25 + Bigram RAG</span>
+            <span id="ragBannerText">Explain a concept to see which passages Maya checks against.</span>
+          </div>
+          <div id="chunksList" class="chunks-list"></div>
+        </div>
+
+        <div id="notesView" class="panel-body hidden">
+          <pre id="fullNotesText" class="notes-pre"></pre>
+        </div>
+      </aside>
+
+      <!-- Center: Human Teach-Back Conversation -->
+      <section class="panel panel-chat" aria-label="Teach-back conversation with Maya">
+        <div class="chat-header">
+          <div class="maya-profile">
+            <div class="maya-avatar" aria-hidden="true">M</div>
+            <div>
+              <div class="maya-name-row">
+                <strong>Maya</strong>
+                <span class="maya-role">Study Partner</span>
+              </div>
+              <p class="panel-muted">Listens first, checks your notes, asks one sharp follow-up.</p>
+            </div>
+          </div>
+          <button id="drillBtn" class="btn-drill" type="button">1-Min Recall Drill</button>
+        </div>
+
+        <div id="chatMessages" class="chat-messages"></div>
+
+        <div class="composer-wrap">
+          <div class="composer-helpers">
+            <button id="tryStarterBtn" class="helper-chip" type="button">
+              Try a realistic human attempt (with a subtle mistake)
+            </button>
+            <span id="voiceStatus" class="voice-status hidden">Listening... speak naturally</span>
+          </div>
+
+          <form id="teachForm" class="composer-box">
+            <textarea
+              id="explanationInput"
+              rows="3"
+              placeholder="Explain it in your own words — like teaching a friend who missed class today..."
+            ></textarea>
+            <div class="composer-actions">
+              <button
+                id="micBtn"
+                class="btn-mic"
+                type="button"
+                title="Dictate your explanation with your microphone"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                  <line x1="12" x2="12" y1="19" y2="22"/>
+                </svg>
+                <span id="micLabel">Speak</span>
+              </button>
+              <div class="send-group">
+                <span class="kbd-hint">Ctrl + Enter</span>
+                <button id="sendBtn" class="btn-primary" type="submit">Teach Maya</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Right: Live Concept Mastery Map -->
+      <aside class="panel panel-mastery" aria-label="Concept mastery map">
+        <div class="panel-header">
+          <div>
+            <h2>Concept Mastery</h2>
+            <p class="panel-muted">Click any concept to practice it next.</p>
+          </div>
+        </div>
+
+        <div class="mastery-summary">
+          <div class="ring-wrap">
+            <svg class="mastery-ring" viewBox="0 0 88 88" aria-hidden="true">
+              <circle class="ring-bg" cx="44" cy="44" r="36" />
+              <circle id="ringProgress" class="ring-fg" cx="44" cy="44" r="36" />
+            </svg>
+            <div class="ring-label">
+              <strong id="masteryPercent">0%</strong>
+              <span>solid</span>
+            </div>
+          </div>
+          <div class="mastery-stats">
+            <div class="stat-line"><span class="dot solid"></span><span id="countSolid">0 Solid</span></div>
+            <div class="stat-line"><span class="dot shaky"></span><span id="countShaky">0 Shaky</span></div>
+            <div class="stat-line"><span class="dot untouched"></span><span id="countUntouched">0 Remaining</span></div>
+          </div>
+        </div>
+
+        <div id="conceptList" class="concept-list"></div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Modal: Paste or Upload Notes -->
+  <div id="uploadModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="uploadModalTitle">Bring Your Own Study Notes</h3>
+        <button class="modal-close" data-close="uploadModal" type="button" aria-label="Close">&times;</button>
+      </div>
+      <p class="panel-muted">Upload a <code>.md</code>, <code>.txt</code>, or <code>.pdf</code> file, or paste lecture notes below. Feynman chunks them locally for grounded RAG citations.</p>
+
+      <div class="modal-field">
+        <label for="customTitleInput">Topic Title</label>
+        <input id="customTitleInput" type="text" placeholder="e.g. Operating Systems — Virtual Memory" />
+      </div>
+
+      <div class="modal-field">
+        <label for="fileUploadInput">Upload File (.md, .txt, .pdf)</label>
+        <input id="fileUploadInput" type="file" accept=".md,.txt,.pdf,text/plain,text/markdown,application/pdf" />
+      </div>
+
+      <div class="modal-field">
+        <label for="customNotesInput">Or Paste Notes (Markdown headings become concepts)</label>
+        <textarea id="customNotesInput" rows="7" placeholder="## 1. Key Mechanism&#10;Paste your notes here..."></textarea>
+      </div>
+
+      <div id="uploadError" class="error-banner hidden"></div>
+
+      <div class="modal-footer">
+        <button class="btn-ghost" data-close="uploadModal" type="button">Cancel</button>
+        <button id="ingestBtn" class="btn-primary" type="button">Build Study Map</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Connect Gemini API Key -->
+  <div id="geminiModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="geminiModalTitle">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h3 id="geminiModalTitle">Google Gemini API Connection</h3>
+        <button class="modal-close" data-close="geminiModal" type="button" aria-label="Close">&times;</button>
+      </div>
+      <p id="geminiModalDesc" class="panel-muted">
+        When a server <code>GEMINI_API_KEY</code> is configured, Feynman runs live with Gemini automatically.
+        You can also paste a key for this browser session only (stored in <code>sessionStorage</code>).
+      </p>
+      <div class="modal-field">
+        <label for="geminiKeyInput">Session Gemini API Key</label>
+        <input id="geminiKeyInput" type="password" placeholder="AIza..." autocomplete="off" />
+      </div>
+      <div class="modal-footer">
+        <button id="clearGeminiKeyBtn" class="btn-ghost" type="button">Use Guided Demo</button>
+        <button id="saveGeminiKeyBtn" class="btn-primary" type="button">Connect Key</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
