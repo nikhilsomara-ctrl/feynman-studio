@@ -45,11 +45,12 @@ html, body {
 .app-shell {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 16px 22px 22px;
-  min-height: 100vh;
+  padding: 14px 22px 18px;
+  height: 100vh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 /* Header */
@@ -269,7 +270,14 @@ button {
   gap: 16px;
   flex: 1;
   min-height: 0;
-  height: calc(100vh - 148px);
+}
+
+.mono-inline {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  background: var(--bg-soft);
+  padding: 1px 5px;
+  border-radius: 4px;
 }
 
 .panel {
@@ -1012,6 +1020,10 @@ button {
 }
 
 @media (max-width: 1120px) {
+  .app-shell {
+    height: auto;
+    overflow: visible;
+  }
   .studio-grid {
     grid-template-columns: 1fr;
     height: auto;

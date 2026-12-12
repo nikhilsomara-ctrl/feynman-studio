@@ -77,6 +77,12 @@ function escapeHtml(text) {
   return div.innerHTML;
 }
 
+function formatInlineMarkdown(text) {
+  return escapeHtml(text)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/`([^`]+)`/g, '<code class="mono-inline">$1</code>');
+}
+
 function updateGeminiStatusUI(mode, serverConfigured) {
   state.mode = mode;
   if (typeof serverConfigured === "boolean") {
@@ -131,7 +137,7 @@ function renderChunks() {
         ${scoreHtml}
       </div>
       <div class="chunk-section">${escapeHtml(chunk.section)}</div>
-      <p class="chunk-text">${escapeHtml(chunk.text)}</p>
+      <p class="chunk-text">${formatInlineMarkdown(chunk.text)}</p>
       ${termsHtml}
     `;
     el.chunksList.appendChild(card);
@@ -148,7 +154,7 @@ function focusSourceChunk(sourceId) {
   el.tabEvidence.click();
   const node = document.getElementById(`chunk-${sourceId}`);
   if (node) {
-    node.scrollIntoView({ behavior: "smooth", block: "center" });
+    node.scrollIntoView({ behavior: "smooth", block: "nearest" });
     node.style.boxShadow = "0 0 0 2px var(--accent)";
     setTimeout(() => {
       node.style.boxShadow = "";
